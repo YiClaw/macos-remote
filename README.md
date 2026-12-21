@@ -8,7 +8,7 @@ An open-source SSH workspace for everyday operations, built for macOS first.
 
 ## Download and run / 下载与启动
 
-The current source preview is 0.2.3. The verified local archive is `release/0.2.3/SSHUltra-0.2.3-mac-x64.zip`; source updates and tagged binary releases are published separately. Download published builds from [GitHub Releases](https://github.com/yihuirui/SSHUltra/releases), extract it, then drag **SSHUltra.app** into Applications. No Node.js installation is required for the packaged app. Compare its SHA-256 against `SHA256SUMS.txt` attached to the same release.
+The current source preview is 0.2.3. The verified local archive is `release/0.2.3/SSHUltra-0.2.3-mac-x64.zip`; source updates and tagged binary releases are published separately. Download published builds from [GitHub Releases](https://github.com/YiClaw/macos-remote/releases), extract it, then drag **SSHUltra.app** into Applications. No Node.js installation is required for the packaged app. Compare its SHA-256 against `SHA256SUMS.txt` attached to the same release.
 
 本预览版尚未使用 Apple Developer ID 签名、尚未公证，macOS Gatekeeper 可能阻止打开。请先核对来源与校验值；也可自行从源码构建。不要关闭系统 Gatekeeper 或对不明来源文件绕过保护。0.2.3 本次验证平台为 macOS x64；Apple Silicon、Windows 和 Linux 未在本轮验收。
 
