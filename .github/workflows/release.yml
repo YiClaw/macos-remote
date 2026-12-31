@@ -1,0 +1,109 @@
+name: Release SSHUltra
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build ${{ matrix.arch }} release asset
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: arm64
+            runner: macos-15
+          - arch: x64
+            runner: macos-15-intel
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          ref: ${{ github.ref }}
+
+      - name: Check out native architecture
+        env:
+          EXPECTED_ARCH: ${{ matrix.arch == 'x64' && 'x86_64' || 'arm64' }}
+        run: test "$(/usr/bin/uname -m)" = "$EXPECTED_ARCH"
+
+      - name: Install dependencies
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+
+      - name: Build and package application
+        run: npm run package:mac:${{ matrix.arch == 'x64' && 'x64' || 'arm64' }}
+
+      - name: Create ZIP and checksum
+        env:
+          ARCH: ${{ matrix.arch }}
+        run: |
+          set -euo pipefail
+          release_version="$(node -p "require('./package.json').version")"
+          if [ "$ARCH" = arm64 ]; then
+            app_dir="release/$release_version/mac-arm64/SSHUltra.app"
+          else
+            app_dir="release/$release_version/mac/SSHUltra.app"
+          fi
+          test -d "$app_dir"
+          zip_name="SSHUltra-$release_version-mac-$ARCH.zip"
+          zip_path="release/$zip_name"
+          ditto -c -k --sequesterRsrc --keepParent "$app_dir" "$zip_path"
+          (cd release && shasum -a 256 "$zip_name" > "$zip_name.sha256")
+          test -s "$zip_path" && test -s "$zip_path.sha256"
+
+      - name: Upload release asset
+        uses: actions/upload-artifact@v4
+        with:
+          name: SSHUltra-${{ matrix.arch }}
+          if-no-files-found: error
+          path: |
+            release/SSHUltra-*.zip
+            release/SSHUltra-*.zip.sha256
+
+  publish:
+    name: Publish GitHub Release
+    needs: build
+    runs-on: macos-15
+    steps:
+      - name: Download architecture assets
+        uses: actions/download-artifact@v4
+        with:
+          path: release
+          merge-multiple: true
+
+      - name: Create combined checksum list
+        working-directory: release
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          checksums=(SSHUltra-*.zip.sha256)
+          test "${#checksums[@]}" -eq 2
+          cat "${checksums[@]}" > SHA256SUMS.txt
+
+      - name: Create release with generated notes
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: SSHUltra ${{ github.ref_name }}
+          generate_release_notes: true
+          body: |
+            SSHUltra release assets are built by CI on native arm64 and x86_64 runners.
+            Verify each downloaded ZIP with its accompanying `.sha256` file or `SHA256SUMS.txt`.
+          files: |
+            release/SSHUltra-*.zip
+            release/SSHUltra-*.zip.sha256
+            release/SHA256SUMS.txt

@@ -8,9 +8,9 @@ An open-source SSH workspace for everyday operations, built for macOS first.
 
 ## Download and run / 下载与启动
 
-The current source preview is 0.2.3. The verified local archive is `release/0.2.3/SSHUltra-0.2.3-mac-x64.zip`; source updates and tagged binary releases are published separately. Download published builds from [GitHub Releases](https://github.com/YiClaw/macos-remote/releases), extract it, then drag **SSHUltra.app** into Applications. No Node.js installation is required for the packaged app. Compare its SHA-256 against `SHA256SUMS.txt` attached to the same release.
+The current source preview is 0.2.3. The published v0.2.3 release currently provides `SSHUltra-0.2.3-mac-arm64.zip` only. No x64 archive is provided by that release; x64 packaging can be built locally, but it has not been verified as a published asset. Download published builds from [GitHub Releases](https://github.com/YiClaw/macos-remote/releases), extract it, then drag **SSHUltra.app** into Applications. No Node.js installation is required for the packaged app. Compare its SHA-256 against `SHA256SUMS.txt` attached to the same release.
 
-本预览版尚未使用 Apple Developer ID 签名、尚未公证，macOS Gatekeeper 可能阻止打开。请先核对来源与校验值；也可自行从源码构建。不要关闭系统 Gatekeeper 或对不明来源文件绕过保护。0.2.3 本次验证平台为 macOS x64；Apple Silicon、Windows 和 Linux 未在本轮验收。
+本预览版尚未使用 Apple Developer ID 签名、尚未公证，macOS Gatekeeper 可能阻止打开。请先核对来源与校验值；也可自行从源码构建。不要关闭系统 Gatekeeper 或对不明来源文件绕过保护。v0.2.3 Release 当前只提供 `SSHUltra-0.2.3-mac-arm64.zip`，没有提供 x64 包；x64 可以在本地构建，但尚未验证为已发布资产。
 
 添加服务器时选择密码、私钥文件或系统 SSH Agent，首次连接前核对主机指纹。连接多台服务器后选择双栏／四宫格，底部勾选批量目标、输入命令并预览确认。
 
